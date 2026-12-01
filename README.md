@@ -2,7 +2,7 @@
 
 Plataforma web para gerenciamento de chamados e testes de qualidade.
 
-## Configura??o local
+## Configurao local
 
 1. Instale as depend?ncias: `python -m pip install -r requirements.txt`.
 2. Defina `DJANGO_SECRET_KEY` com uma chave secreta exclusiva para este ambiente e `QA_DB_PASSWORD` com a senha do PostgreSQL configurado em `QA/QA/settings.py`.
