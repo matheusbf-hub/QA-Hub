@@ -1,0 +1,45 @@
+<header class="app-header">
+    {% if user.is_authenticated %}
+        <button
+            class="menu-toggle"
+            type="button"
+            aria-label="Abrir menu"
+            aria-controls="app-sidebar"
+            aria-expanded="false"
+            data-sidebar-toggle
+        >
+            <span aria-hidden="true">&#9776;</span>
+            <span>Menu</span>
+        </button>
+    {% endif %}
+
+    <a class="brand" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'login' %}{% endif %}">
+        QA<span>Hub</span>
+    </a>
+
+    <div class="header-account">
+        {% if user.is_authenticated %}
+            {% if user.first_name %}
+                <span class="account-name">{{ user.first_name }}</span>
+            {% else %}
+                <span class="account-name">{{ user.username }}</span>
+            {% endif %}
+            <a class="button button-quiet" href="{% url 'editar_perfil' %}">Meu perfil</a>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="button button-quiet" type="submit">Sair</button>
+            </form>
+        {% else %}
+            <a
+                class="button button-quiet"
+                href="{% url 'login' %}"
+                {% if request.resolver_match.url_name == 'login' %}aria-current="page"{% endif %}
+            >Entrar</a>
+            <a
+                class="button button-primary"
+                href="{% url 'cadastro_usuario' %}"
+                {% if request.resolver_match.url_name == 'cadastro_usuario' %}aria-current="page"{% endif %}
+            >Criar conta</a>
+        {% endif %}
+    </div>
+</header>

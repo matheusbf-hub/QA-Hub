@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}{% if editando %}Editar time{% else %}Cadastrar time{% endif %} | QA Hub{% endblock %}
+{% block eyebrow %}Cadastros{% endblock %}
+{% block heading %}{% if editando %}Editar time{% else %}Cadastrar time{% endif %}{% endblock %}
+{% block intro %}Crie e gerencie os times do QA Hub.{% endblock %}
+
+{% block content %}
+    <section class="form-card">
+        <form method="post" action="{% if editando %}{% url 'editar_time' registro.pk %}{% else %}{% url 'cadastro_time' %}{% endif %}">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="form-fields">{{ form.as_p }}</div>
+            <div class="form-actions">
+                {% if editando %}
+                    <a class="button button-quiet" href="{% url 'cadastro_time' %}">Cancelar</a>
+                {% endif %}
+                <button class="primary-button" type="submit">{% if editando %}Salvar alterações{% else %}Cadastrar time{% endif %}</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="records-section" aria-labelledby="times-title">
+        <div class="records-heading">
+            <div>
+                <h2 id="times-title">Times cadastrados</h2>
+                <p>Consulte e mantenha os times da organização.</p>
+            </div>
+            <span class="records-count">{{ registros|length }}</span>
+        </div>
+        <div class="records-table-wrap">
+            <table class="records-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Nome</th>
+                        {% if pode_gerenciar %}<th scope="col">Ações</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in registros %}
+                        <tr>
+                            <td>{{ item.nome }}</td>
+                            {% if pode_gerenciar %}
+                                <td class="record-actions">
+                                    <a class="table-action" href="{% url 'editar_time' item.pk %}">Editar</a>
+                                    <a class="table-action table-action-danger" href="{% url 'excluir_time' item.pk %}">Excluir</a>
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="{% if pode_gerenciar %}2{% else %}1{% endif %}" class="records-empty">
+                                Nenhum time cadastrado ainda.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

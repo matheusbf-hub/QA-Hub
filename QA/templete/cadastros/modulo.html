@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}{% if editando %}Editar módulo{% else %}Cadastrar módulo{% endif %} | QA Hub{% endblock %}
+{% block eyebrow %}Cadastros{% endblock %}
+{% block heading %}{% if editando %}Editar módulo{% else %}Cadastrar módulo{% endif %}{% endblock %}
+{% block intro %}Defina módulos e associe-os ao time responsável.{% endblock %}
+
+{% block content %}
+    <section class="form-card">
+        <form method="post" action="{% if editando %}{% url 'editar_modulo' registro.pk %}{% else %}{% url 'cadastro_modulo' %}{% endif %}">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="form-fields">{{ form.as_p }}</div>
+            <div class="form-actions">
+                {% if editando %}
+                    <a class="button button-quiet" href="{% url 'cadastro_modulo' %}">Cancelar</a>
+                {% endif %}
+                <button class="primary-button" type="submit">{% if editando %}Salvar alterações{% else %}Cadastrar módulo{% endif %}</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="records-section" aria-labelledby="modulos-title">
+        <div class="records-heading">
+            <div>
+                <h2 id="modulos-title">Módulos cadastrados</h2>
+                <p>Módulos associados aos times.</p>
+            </div>
+            <span class="records-count">{{ registros|length }}</span>
+        </div>
+        <div class="records-table-wrap">
+            <table class="records-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Módulo</th>
+                        <th scope="col">Descrição</th>
+                        <th scope="col">Time</th>
+                        <th scope="col">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in registros %}
+                        <tr>
+                            <td>{{ item.nome }}</td>
+                            <td>{{ item.descricao|truncatechars:90 }}</td>
+                            <td>{{ item.time.nome }}</td>
+                            <td class="record-actions">
+                                <a class="table-action" href="{% url 'editar_modulo' item.pk %}">Editar</a>
+                                <a class="table-action table-action-danger" href="{% url 'excluir_modulo' item.pk %}">Excluir</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="records-empty">Nenhum módulo cadastrado ainda.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

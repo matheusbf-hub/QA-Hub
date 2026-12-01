@@ -1,0 +1,161 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <title>{% block title %}QA Hub{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="app-shell{% if not user.is_authenticated %} app-shell-guest{% endif %}" data-app-shell>
+        {% include "navbar.html" %}
+
+        {% if user.is_authenticated %}
+            <button
+                class="sidebar-backdrop"
+                type="button"
+                aria-label="Fechar menu"
+                tabindex="-1"
+                data-sidebar-close
+            ></button>
+        {% endif %}
+
+        <div class="app-layout{% if not user.is_authenticated %} app-layout-guest{% endif %}">
+            {% if user.is_authenticated %}
+                <aside class="app-sidebar" id="app-sidebar" data-sidebar-panel>
+                    <p class="sidebar-label">Menu principal</p>
+                    <nav aria-label="Navegação principal">
+                        <a class="nav-link" href="{% url 'home' %}" {% if request.path == '/' %}aria-current="page"{% endif %}>
+                            <span class="nav-icon" aria-hidden="true"></span>
+                            <span>Início</span>
+                        </a>
+                        <details
+                            class="nav-group"
+                            {% if '/cadastros/' in request.path %}open{% endif %}
+                        >
+                            <summary class="nav-link nav-group-toggle">
+                                <span class="nav-icon" aria-hidden="true"></span>
+                                <span>Cadastros</span>
+                            </summary>
+                            <div class="nav-submenu">
+                                <a
+                                    class="nav-sublink"
+                                    href="{% url 'cadastro_time' %}"
+                                    {% if request.resolver_match.url_name == 'cadastro_time' %}aria-current="page"{% endif %}
+                                >Times</a>
+                                <a
+                                    class="nav-sublink"
+                                    href="{% url 'cadastro_projeto' %}"
+                                    {% if request.resolver_match.url_name == 'cadastro_projeto' %}aria-current="page"{% endif %}
+                                >Projetos</a>
+                                <a
+                                    class="nav-sublink"
+                                    href="{% url 'cadastro_modulo' %}"
+                                    {% if request.resolver_match.url_name == 'cadastro_modulo' %}aria-current="page"{% endif %}
+                                >Módulos</a>
+                                <a
+                                    class="nav-sublink"
+                                    href="{% url 'cadastro_versao' %}"
+                                    {% if request.resolver_match.url_name == 'cadastro_versao' %}aria-current="page"{% endif %}
+                                >Versões</a>
+                                <a
+                                    class="nav-sublink"
+                                    href="{% url 'cadastro_classificacao' %}"
+                                    {% if request.resolver_match.url_name == 'cadastro_classificacao' %}aria-current="page"{% endif %}
+                                >Grupos</a>
+                                <a
+                                    class="nav-sublink"
+                                    href="{% url 'cadastro_acao' %}"
+                                    {% if request.resolver_match.url_name == 'cadastro_acao' %}aria-current="page"{% endif %}
+                                >Ações</a>
+                                <a
+                                    class="nav-sublink"
+                                    href="{% url 'cadastro_subgrupo' %}"
+                                    {% if request.resolver_match.url_name == 'cadastro_subgrupo' %}aria-current="page"{% endif %}
+                                >Subgrupos</a>
+                            </div>
+                        </details>
+                        <details
+                            class="nav-group"
+                            {% if '/chamados/' in request.path or '/planos/' in request.path %}open{% endif %}
+                        >
+                            <summary
+                                class="nav-link nav-group-toggle"
+                                {% if '/chamados/' in request.path or '/planos/' in request.path %}aria-current="page"{% endif %}
+                            >
+                                <span class="nav-icon" aria-hidden="true"></span>
+                                <span>Chamados</span>
+                            </summary>
+                            <div class="nav-submenu">
+                                <a
+                                    class="nav-sublink"
+                                    href="{% url 'kanban_chamados' %}"
+                                    {% if request.resolver_match.url_name == 'kanban_chamados' %}aria-current="page"{% endif %}
+                                >Kanban</a>
+                            </div>
+                        </details>
+                        {% if user.is_staff %}
+                            <a class="nav-link" href="{% url 'admin:index' %}">
+                                <span class="nav-icon" aria-hidden="true"></span>
+                                <span>Administração</span>
+                            </a>
+                        {% endif %}
+                    </nav>
+
+                    <div class="sidebar-note">
+                        <span class="sidebar-note-mark" aria-hidden="true">Q</span>
+                        <div>
+                            <strong>QA Hub</strong>
+                            <span>Qualidade de software</span>
+                        </div>
+                    </div>
+                </aside>
+            {% endif %}
+
+            <main class="main-content" id="main-content">
+                <div class="page-heading">
+                    <div>
+                        <p class="page-eyebrow">{% block eyebrow %}Espaço de trabalho{% endblock %}</p>
+                        <h1>
+                            {% block heading %}
+                                {% block page_title %}Bem-vindo ao QA Hub{% endblock %}
+                            {% endblock %}
+                        </h1>
+                        <p class="page-description">
+                            {% block intro %}
+                                {% block page_description %}{% endblock %}
+                            {% endblock %}
+                        </p>
+                    </div>
+                    <div class="page-actions">{% block page_actions %}{% endblock %}</div>
+                </div>
+
+                {% if messages %}
+                    <div class="messages" aria-live="polite">
+                        {% for message in messages %}
+                            <div class="message message-{{ message.tags|default:'info' }}" role="status">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="page-content">
+                    {% block content %}{% endblock %}
+                </div>
+
+                <footer class="app-footer">
+                    <span>QA Hub</span>
+                    <span>Gestão de qualidade</span>
+                </footer>
+            </main>
+        </div>
+    </div>
+
+    <script src="{% static 'js/base.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

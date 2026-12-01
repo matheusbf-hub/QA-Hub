@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Entrar | QA Hub{% endblock %}
+{% block eyebrow %}Bem-vindo de volta{% endblock %}
+{% block heading %}Acesse sua conta{% endblock %}
+{% block intro %}Entre e controle a qualidade do software.{% endblock %}
+
+{% block content %}
+    <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="form-fields">{{ form.as_p }}</div>
+        {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+        <button class="primary-button" type="submit">Entrar</button>
+    </form>
+
+    <p class="auth-footer">
+        Ainda não tem uma conta?
+        <a href="{% url 'cadastro_usuario' %}">Criar cadastro</a>
+    </p>
+{% endblock %}

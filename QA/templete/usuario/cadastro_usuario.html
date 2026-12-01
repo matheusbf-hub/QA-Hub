@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Criar conta | QA Hub{% endblock %}
+{% block eyebrow %}Comece por aqui{% endblock %}
+{% block heading %}Crie sua conta{% endblock %}
+{% block intro %}Informe seus dados e selecione a equipe à qual seu perfil será vinculado.{% endblock %}
+
+{% block content %}
+    <form method="post" action="{% url 'cadastro_usuario' %}">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="form-fields">
+            {% for field in form %}
+                <div class="form-field">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.help_text %}
+                        <div class="helptext">{{ field.help_text|safe }}</div>
+                    {% endif %}
+                    {{ field.errors }}
+                    {% if field.name == "time" %}
+                        <div class="field-actions">
+                            <span class="field-status" data-time-status aria-live="polite"></span>
+                            <button class="button button-quiet" type="button" data-open-time-dialog>
+                                Cadastrar time
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        <button class="primary-button" type="submit">Criar conta</button>
+    </form>
+
+    <dialog class="team-dialog" data-time-dialog aria-labelledby="time-dialog-title">
+        <div class="team-dialog-card">
+            <div class="team-dialog-heading">
+                <div>
+                    <p class="page-eyebrow">Nova equipe</p>
+                    <h2 id="time-dialog-title">Cadastrar time</h2>
+                </div>
+                <button
+                    class="dialog-close"
+                    type="button"
+                    aria-label="Fechar"
+                    data-close-time-dialog
+                >&times;</button>
+            </div>
+            <p class="team-dialog-description">
+                Depois de salvar, o time será selecionado no seu cadastro.
+            </p>
+            <form method="post" action="{% url 'cadastro_time' %}" data-time-form>
+                {% csrf_token %}
+                <div class="form-errors" role="alert" data-time-error hidden></div>
+                <div class="form-fields">{{ time_form.as_p }}</div>
+                <div class="team-dialog-actions">
+                    <button class="button button-quiet" type="button" data-close-time-dialog>
+                        Cancelar
+                    </button>
+                    <button class="primary-button" type="submit">Salvar time</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <p class="auth-footer">
+        Já tem uma conta?
+        <a href="{% url 'login' %}">Entrar</a>
+    </p>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/cadastro_usuario.js' %}" defer></script>
+{% endblock %}

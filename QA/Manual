@@ -1,0 +1,186 @@
+# Manual do usuário — QA Hub
+
+Este manual explica como navegar pelo QA Hub e usar suas principais funções: acompanhar chamados, organizar planos de teste, registrar resultados e anexar evidências.
+
+## 1. Acesso ao sistema
+
+### Criar uma conta
+
+1. Na página de acesso, selecione **Criar cadastro**.
+2. Informe nome, e-mail, nome de usuário, equipe e senha.
+3. Se a equipe ainda não estiver cadastrada, use **Cadastrar time** no formulário. Depois de salvar, ela será selecionada no cadastro.
+4. Confirme a senha e selecione **Criar conta**.
+
+### Entrar e sair
+
+- Entre usando seu nome de usuário ou e-mail e sua senha.
+- Para encerrar a sessão, use **Sair** no cabeçalho.
+
+## 2. Navegação e equipe
+
+O menu principal dá acesso ao painel inicial, aos cadastros e aos chamados. Os dados de chamados e testes exibidos nas telas de trabalho são associados à equipe do perfil. Se você alterar a equipe no perfil, os chamados e dados disponíveis para consulta podem mudar.
+
+## 3. Preparar os cadastros
+
+Antes de abrir chamados, cadastre ou confirme os dados de referência usados pela equipe. Em **Cadastros**, estão disponíveis:
+
+- **Times**: equipes do QA Hub.
+- **Projetos**: projetos associados aos chamados.
+- **Módulos**: áreas ou componentes do sistema, vinculados a um time.
+- **Versões**: versões e respectivas datas de lançamento. Use **Builds** na lista de versões para cadastrar uma ou mais builds por versão.
+- **Grupos e subgrupos**: classificação dos chamados; cada subgrupo pertence a um grupo.
+- **Ações**: ações relacionadas à classificação do chamado.
+
+Nas telas de cadastro, preencha o formulário e selecione **Cadastrar** ou **Salvar alterações**. Os registros existentes aparecem na lista da própria tela, com opções para **Editar** e **Excluir**.
+
+Ao excluir um cadastro, confira o aviso de confirmação: alguns registros relacionados também podem ser removidos. A exclusão é permanente.
+
+## 4. Painel inicial
+
+O **Dashboard** resume a situação da equipe:
+
+- prontidão da versão mais recente cadastrada;
+- cobertura de testes dos chamados;
+- acesso ao relatório detalhado de qualidade por versão e build;
+- distribuição dos chamados por etapa;
+- resultados dos casos de teste;
+- atividade recente, chamados recentes, comentários e eventos.
+
+Selecione **Abrir Kanban** ou **Ver chamados** para acessar os chamados relacionados. Se não houver versão cadastrada, o painel oferece o acesso ao cadastro de versões.
+
+## 5. Chamados
+
+### Criar um chamado
+
+1. Abra **Chamados** e selecione **+ Novo chamado**.
+2. Informe título, descrição e previsão de conclusão.
+3. Selecione os dados disponíveis, como projeto, módulo, versão, build, grupo, subgrupo, ação, prioridade, impacto e responsável. O build selecionado deve pertencer à versão do chamado.
+4. Selecione **Criar chamado**.
+
+O chamado é criado inicialmente como **Aberto**. Após salvar, o sistema abre a tela de edição para continuar o acompanhamento.
+
+### Acompanhar no Kanban
+
+O Kanban organiza os chamados em colunas por situação. Em cada cartão, você pode consultar informações como projeto, prioridade, impacto, responsável e previsão.
+
+Use os filtros de **Projeto**, **Prioridade** e **Versão** e selecione **Filtrar**. Para remover os filtros, use **Limpar filtro**. O total exibido indica quantos chamados correspondem à seleção atual.
+
+No cartão, use **Abrir** para consultar o chamado. Também é possível alterar a situação pelo seletor do cartão e confirmar em **Atualizar**.
+
+### Editar e acompanhar um chamado
+
+Na tela do chamado:
+
+- altere os campos e selecione **Salvar alterações** para registrar as mudanças;
+- consulte ou gerencie os planos de teste associados;
+- use o painel lateral para trocar o responsável ou alterar a situação;
+- registre uma atualização manual em **Incluir evento**;
+- consulte **Histórico de alterações**, exibido do evento mais recente para o mais antigo.
+
+As alterações feitas nos dados, no responsável e na situação são registradas no histórico.
+
+### Situações e prioridades
+
+As situações disponíveis são:
+
+| Situação | Uso |
+|---|---|
+| Aberto | Chamado recém-criado ou ainda não iniciado. |
+| Em Andamento | Trabalho em execução. |
+| Retorno | Há um retorno ou correção a tratar. |
+| Concluído | Trabalho concluído. |
+| Cancelado | Chamado cancelado. |
+
+As prioridades são **Baixa**, **Média**, **Alta**, **Urgente** e **Imediato**. O campo **Impacto** oferece as opções **Baixo**, **Médio**, **Alto** e **Crítico**.
+
+### Excluir um chamado
+
+Na tela do Kanban, selecione **Excluir** no cartão e confirme a operação. A exclusão do chamado também remove seus planos, casos, evidências e histórico. Essa ação é permanente.
+
+## 6. Planos de teste
+
+Um chamado pode ter vários planos de teste. Na tela do chamado, selecione **Plano de teste** ou **Gerenciar planos**.
+
+1. Preencha o nome do plano.
+2. Descreva o **Objetivo**: o que o plano pretende validar.
+3. Descreva o **Escopo (caso de uso)**: qual situação ou fluxo será coberto.
+4. Selecione **Criar plano**.
+
+Os planos existentes aparecem na mesma tela. Use **Editar plano** para atualizá-los, **Gerenciar casos** para abrir os casos ou **Excluir plano** para removê-los.
+
+Ao excluir um plano, seus casos de teste e evidências vinculadas também são excluídos.
+
+## 7. Casos de teste e execução
+
+Um plano pode conter vários casos de teste. Em um plano, selecione **Adicionar caso de teste** para abrir a aba **Novo caso**.
+
+Para definir o caso, preencha:
+
+- **Nome do caso**;
+- **Passos para execução**;
+- **Resultado esperado**.
+
+Selecione **Adicionar caso** para criar ou **Salvar caso** para atualizar a definição. Os resultados são registrados separadamente para cada build, na aba **Casos do plano**.
+
+### Cadastrar builds
+
+Na tela **Cadastros > Versões**, selecione **Builds** ao lado da versão desejada. Informe uma identificação única para aquela versão e, se necessário, uma descrição. Uma versão pode ter várias builds; mantenha uma build distinta para cada entrega que será avaliada.
+
+Associe o chamado a uma build no campo **Build** do formulário do chamado. Cada chamado pode pertencer a uma única build. A tela de builds mostra quantos chamados estão associados; o relatório lista os chamados daquela build.
+
+### Registrar o resultado por build
+
+Na aba **Casos do plano**, localize o caso e confira a build exibida, que é a build associada ao chamado. Se o chamado ainda não tiver uma build, edite-o para fazer a associação. Em seguida, use o formulário de execução:
+
+1. Marque o **Resultado da execução**.
+2. Informe o **Resultado obtido** e, quando aplicável, a observação ou justificativa.
+3. Selecione **Salvar resultado no build**.
+
+Os resultados disponíveis são **Pendente**, **Aprovado**, **Aprovado com ressalvas** e **Reprovado**. Uma observação é obrigatória para **Aprovado com ressalvas** e **Reprovado**. Uma nova gravação do mesmo caso na mesma build atualiza o resultado daquela combinação; o mesmo caso pode ter resultados independentes em builds diferentes.
+
+Ao reprovar um caso, o chamado relacionado é movido para **Retorno** e a justificativa é adicionada ao histórico do chamado. A situação resumida do caso também é atualizada com o resultado salvo mais recentemente.
+
+Para remover um caso, selecione **Excluir caso** e confirme. As evidências e os resultados vinculados àquele caso também serão excluídos.
+
+## 8. Relatório de qualidade por versão e build
+
+Abra **Relatório de qualidade** no Dashboard. Selecione uma versão e a build que deseja avaliar e use **Gerar relatório**. O relatório considera somente os chamados associados à build selecionada e apresenta:
+
+- total de chamados associados à versão e distribuição por situação;
+- quantidade de casos no escopo e quantos já têm resultado registrado naquela build;
+- cobertura de execução: casos com resultado diferente de **Pendente** divididos pelo total de casos;
+- taxa de aprovação plena: casos **Aprovados** divididos pelos casos executados. Resultados com ressalvas e reprovados não contam como aprovação plena;
+- distribuição dos resultados e detalhamento por caso, incluindo resultado obtido, observação e executor.
+
+Resultados antigos que não foram registrados para uma build específica não são atribuídos automaticamente a nenhuma build. As evidências continuam vinculadas ao caso, não a uma execução individual.
+
+## 9. Evidências
+
+Na seção **Evidências** do caso:
+
+1. Informe uma descrição para identificar os arquivos.
+2. Selecione um ou mais arquivos.
+3. Use **Anexar evidências**.
+
+Os arquivos selecionados na mesma operação ficam associados à descrição informada. Imagens aparecem como miniaturas; selecione uma para abri-la. Use **Baixar** para obter o arquivo e **Excluir imagem** ou **Excluir evidência** para removê-lo após a confirmação.
+
+O seletor de arquivos indica suporte a imagens, PDF, TXT, CSV, LOG e ZIP. A exclusão de uma evidência remove também o arquivo anexado e é permanente.
+
+## 10. Meu perfil
+
+Abra **Meu perfil** no cabeçalho.
+
+- Em **Dados do cadastro**, atualize nome, sobrenome, e-mail, nome de login, usuário do perfil ou equipe e selecione **Salvar dados**.
+- Em **Alterar senha**, informe os dados solicitados e selecione **Alterar senha**.
+
+A troca de equipe pode alterar quais chamados e dados ficam disponíveis no sistema.
+
+## 11. Dicas para resolver problemas comuns
+
+- **Não encontro um chamado:** confira os filtros do Kanban e a equipe selecionada no perfil.
+- **Não consigo salvar um resultado com ressalvas ou reprovado:** preencha a observação ou justificativa.
+- **Não vejo a miniatura de um arquivo:** a prévia é exibida para imagens; outros tipos podem ser baixados por **Baixar**.
+- **Não há progresso de versão no Dashboard:** cadastre uma versão e associe os chamados correspondentes a ela.
+- **Uma execução não aparece no relatório:** confira se a versão do chamado está correta e se o resultado foi salvo para a build selecionada.
+- **Um chamado não aparece no relatório do build:** edite o chamado e confira se a build associada corresponde à selecionada no relatório.
+- **A exclusão parece afetar outros itens:** leia o aviso da confirmação antes de prosseguir; planos, casos e arquivos podem depender do registro que está sendo excluído.

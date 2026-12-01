@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}{% if editando %}Editar versão{% else %}Cadastrar versão{% endif %} | QA Hub{% endblock %}
+{% block eyebrow %}Cadastros{% endblock %}
+{% block heading %}{% if editando %}Editar versão{% else %}Cadastrar versão{% endif %}{% endblock %}
+{% block intro %}Cadastre versões do produto e associe cada uma ao time responsável.{% endblock %}
+
+{% block content %}
+    <section class="form-card">
+        <form method="post" action="{% if editando %}{% url 'editar_versao' registro.pk %}{% else %}{% url 'cadastro_versao' %}{% endif %}">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="form-fields">{{ form.as_p }}</div>
+            <div class="form-actions">
+                {% if editando %}
+                    <a class="button button-quiet" href="{% url 'cadastro_versao' %}">Cancelar</a>
+                {% endif %}
+                <button class="primary-button" type="submit">{% if editando %}Salvar alterações{% else %}Cadastrar versão{% endif %}</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="records-section" aria-labelledby="versoes-title">
+        <div class="records-heading">
+            <div>
+                <h2 id="versoes-title">Versões cadastradas</h2>
+                <p>Versões e datas de lançamento por time.</p>
+            </div>
+            <span class="records-count">{{ registros|length }}</span>
+        </div>
+        <div class="records-table-wrap">
+            <table class="records-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Versão</th>
+                        <th scope="col">Descrição</th>
+                        <th scope="col">Lançamento</th>
+                        <th scope="col">Time</th>
+                        <th scope="col">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in registros %}
+                        <tr>
+                            <td>{{ item.nome }}</td>
+                            <td>{{ item.descricao|truncatechars:90 }}</td>
+                            <td>{{ item.data_lancamento|date:"d/m/Y H:i" }}</td>
+                            <td>{{ item.time.nome }}</td>
+                            <td class="record-actions">
+                                <a class="table-action" href="{% url 'editar_versao' item.pk %}">Editar</a>
+                                <a class="table-action" href="{% url 'gerenciar_builds' item.pk %}">Builds</a>
+                                <a class="table-action table-action-danger" href="{% url 'excluir_versao' item.pk %}">Excluir</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5" class="records-empty">Nenhuma versão cadastrada ainda.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

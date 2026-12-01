@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo_confirmacao|default:"Confirmar exclusão" }} | QA Hub{% endblock %}
+{% block eyebrow %}Cadastros{% endblock %}
+{% block heading %}{{ titulo_confirmacao|default:"Confirmar exclusão" }}{% endblock %}
+{% block intro %}Revise o registro antes de removê-lo.{% endblock %}
+
+{% block content %}
+    <section class="confirmation-card">
+        <p>Deseja excluir <strong>{{ nome_registro|default:registro }}</strong>?</p>
+        <div class="deletion-warning" role="alert">
+            {{ aviso_exclusao|default:"Esta ação é permanente. Registros que dependem deste cadastro também serão excluídos." }}
+        </div>
+        <form method="post" class="confirmation-actions">
+            {% csrf_token %}
+            <a class="button button-quiet" href="{{ voltar_url }}">Cancelar</a>
+            <button class="button button-danger" type="submit">
+                {{ texto_botao_exclusao|default:"Excluir permanentemente" }}
+            </button>
+        </form>
+    </section>
+{% endblock %}

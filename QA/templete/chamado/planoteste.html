@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Planos de teste | QA Hub{% endblock %}
+{% block eyebrow %}Chamado {{ chamado.codigo|slice:":8" }}{% endblock %}
+{% block heading %}Planos de teste{% endblock %}
+{% block intro %}Defina a estratégia de validação e acompanhe os planos ligados a “{{ chamado.titulo }}”.{% endblock %}
+{% block page_actions %}
+    <a class="button button-quiet" href="{% url 'editar_chamado' chamado.pk %}">Voltar ao chamado</a>
+{% endblock %}
+
+{% block content %}
+    <div class="test-workflow-grid">
+        <section class="form-card">
+            <h2 class="section-title">{% if editando %}Editar plano{% else %}Novo plano{% endif %}</h2>
+            <form method="post">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+                {% endif %}
+                <div class="form-fields">{{ form.as_p }}</div>
+                <div class="form-actions">
+                    {% if editando %}
+                        <a
+                            class="button button-quiet"
+                            href="{% url 'planos_teste_chamado' chamado.pk %}"
+                        >Cancelar</a>
+                    {% endif %}
+                    <button class="primary-button" type="submit">
+                        {% if editando %}Salvar alterações{% else %}Criar plano{% endif %}
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="workflow-section">
+            <div class="workflow-heading">
+                <div>
+                    <p class="page-eyebrow">Chamado</p>
+                    <h2>{{ chamado.titulo }}</h2>
+                </div>
+                <span class="records-count">{{ planos|length }}</span>
+            </div>
+            {% if planos %}
+                <div class="test-plan-list">
+                    {% for plano in planos %}
+                        <article class="test-plan-card">
+                            <h3>{{ plano.nome }}</h3>
+                            <p><strong>Objetivo:</strong> {{ plano.objetivo|linebreaksbr }}</p>
+                            <p><strong>Escopo (caso de uso):</strong> {{ plano.escopo|linebreaksbr }}</p>
+                            <div class="test-plan-footer">
+                                <span>{{ plano.casos_teste.count }} caso{{ plano.casos_teste.count|pluralize:"s" }}</span>
+                                <a class="table-action" href="{% url 'casos_teste' plano.pk %}">Gerenciar casos</a>
+                                <a class="table-action" href="{% url 'editar_plano_teste' plano.pk %}">Editar plano</a>
+                                <a
+                                    class="table-action table-action-danger"
+                                    href="{% url 'excluir_plano_teste' plano.pk %}"
+                                >Excluir plano</a>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="workflow-empty">Nenhum plano de teste criado ainda.</p>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

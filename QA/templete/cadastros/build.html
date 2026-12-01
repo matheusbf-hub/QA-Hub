@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Builds da versão | QA Hub{% endblock %}
+{% block eyebrow %}Cadastros · Versões{% endblock %}
+{% block heading %}Builds da versão{% endblock %}
+{% block intro %}Cadastre as entregas que serão usadas para registrar e comparar a qualidade dos testes.{% endblock %}
+{% block page_actions %}
+    <a class="button button-quiet" href="{% url 'cadastro_versao' %}">Voltar às versões</a>
+{% endblock %}
+
+{% block content %}
+    <div class="build-page-summary">
+        <p class="page-eyebrow">Versão selecionada</p>
+        <h2>{{ versao.nome }}</h2>
+        <p>{{ versao.descricao }}</p>
+    </div>
+
+    <div class="test-workflow-grid">
+        <section class="form-card">
+            <h2 class="section-title">{% if editando %}Editar build{% else %}Novo build{% endif %}</h2>
+            <form method="post">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+                {% endif %}
+                <div class="form-fields">{{ form.as_p }}</div>
+                <div class="form-actions">
+                    {% if editando %}
+                        <a
+                            class="button button-quiet"
+                            href="{% url 'gerenciar_builds' versao.pk %}"
+                        >Cancelar</a>
+                    {% endif %}
+                    <button class="primary-button" type="submit">
+                        {% if editando %}Salvar alterações{% else %}Cadastrar build{% endif %}
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="workflow-section">
+            <div class="workflow-heading">
+                <div>
+                    <p class="page-eyebrow">Builds registrados</p>
+                    <h2>{{ versao.nome }}</h2>
+                </div>
+                <span class="records-count">{{ builds|length }}</span>
+            </div>
+            {% if builds %}
+                <ul class="workflow-list">
+                    {% for item in builds %}
+                        <li>
+                            <div>
+                                <strong>{{ item.nome }}</strong>
+                                <span>
+                                    Cadastrado em {{ item.data_criacao|date:"d/m/Y H:i" }}
+                                    {% if item.descricao %} · {{ item.descricao|truncatechars:80 }}{% endif %}
+                                </span>
+                                <span>
+                                    {{ item.chamados.count }}
+                                    chamado{{ item.chamados.count|pluralize:"s" }} associado{{ item.chamados.count|pluralize:"s" }}
+                                </span>
+                            </div>
+                            <div class="build-actions">
+                                <a
+                                    class="table-action"
+                                    href="{% url 'relatorio_qualidade_versao' %}?versao={{ versao.pk }}&build={{ item.pk }}"
+                                >Relatório</a>
+                                <a
+                                    class="table-action"
+                                    href="{% url 'editar_build' versao.pk item.pk %}"
+                                >Editar</a>
+                                <a
+                                    class="table-action table-action-danger"
+                                    href="{% url 'excluir_build' versao.pk item.pk %}"
+                                >Excluir</a>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="workflow-empty">Ainda não há builds cadastrados para esta versão.</p>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

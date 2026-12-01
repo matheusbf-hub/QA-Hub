@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}{% if editando %}Editar subgrupo{% else %}Cadastrar subgrupo{% endif %} | QA Hub{% endblock %}
+{% block eyebrow %}Cadastros{% endblock %}
+{% block heading %}{% if editando %}Editar subgrupo{% else %}Cadastrar subgrupo{% endif %}{% endblock %}
+{% block intro %}Associe subgrupos aos grupos cadastrados.{% endblock %}
+
+{% block content %}
+    <section class="form-card">
+        <form method="post" action="{% if editando %}{% url 'editar_subgrupo' registro.pk %}{% else %}{% url 'cadastro_subgrupo' %}{% endif %}">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="form-fields">{{ form.as_p }}</div>
+            <div class="form-actions">
+                {% if editando %}
+                    <a class="button button-quiet" href="{% url 'cadastro_subgrupo' %}">Cancelar</a>
+                {% endif %}
+                <button class="primary-button" type="submit">{% if editando %}Salvar alterações{% else %}Cadastrar subgrupo{% endif %}</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="records-section" aria-labelledby="subgrupos-title">
+        <div class="records-heading">
+            <div>
+                <h2 id="subgrupos-title">Subgrupos cadastrados</h2>
+                <p>Subgrupos associados aos grupos.</p>
+            </div>
+            <span class="records-count">{{ registros|length }}</span>
+        </div>
+        <div class="records-table-wrap">
+            <table class="records-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Subgrupo</th>
+                        <th scope="col">Descrição</th>
+                        <th scope="col">Grupo</th>
+                        <th scope="col">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in registros %}
+                        <tr>
+                            <td>{{ item.nome }}</td>
+                            <td>{{ item.descricao|truncatechars:90 }}</td>
+                            <td>{{ item.grupo.nome }}</td>
+                            <td class="record-actions">
+                                <a class="table-action" href="{% url 'editar_subgrupo' item.pk %}">Editar</a>
+                                <a class="table-action table-action-danger" href="{% url 'excluir_subgrupo' item.pk %}">Excluir</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="records-empty">Nenhum subgrupo cadastrado ainda.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

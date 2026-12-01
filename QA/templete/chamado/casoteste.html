@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}Casos de teste | QA Hub{% endblock %}
+{% block eyebrow %}Plano de teste{% endblock %}
+{% block heading %}Casos de teste{% endblock %}
+{% block intro %}{{ plano.nome }} — descreva os passos, os resultados esperados e registre a execução.{% endblock %}
+{% block page_actions %}
+    {% if active_tab != "novo" %}
+        <a
+            class="button button-primary"
+            href="{% url 'casos_teste' plano.pk %}?aba=novo"
+        >Adicionar caso de teste</a>
+    {% endif %}
+    <a class="button button-quiet" href="{% url 'planos_teste_chamado' plano.chamado_id %}">Voltar aos planos</a>
+{% endblock %}
+
+{% block content %}
+    <nav class="profile-tabs" aria-label="Abas dos casos de teste">
+        <a
+            href="{% url 'casos_teste' plano.pk %}"
+            {% if active_tab == "casos" %}aria-current="page"{% endif %}
+        >Casos do plano</a>
+        <a
+            {% if editando %}
+                href="{% url 'editar_caso_teste' plano.pk caso.pk %}"
+            {% else %}
+                href="{% url 'casos_teste' plano.pk %}?aba=novo"
+            {% endif %}
+            {% if active_tab == "novo" %}aria-current="page"{% endif %}
+        >{% if editando %}Editar caso{% else %}Novo caso{% endif %}</a>
+    </nav>
+
+    {% if active_tab == "novo" %}
+        <section class="form-card ticket-form-card" id="novo-caso">
+            <h2 class="section-title">{% if editando %}Atualizar caso{% else %}Novo caso{% endif %}</h2>
+            <form method="post">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+                {% endif %}
+                <div class="form-fields">{{ form.as_p }}</div>
+                <div class="form-actions">
+                    <a class="button button-quiet" href="{% url 'casos_teste' plano.pk %}">Cancelar</a>
+                    <button class="primary-button" type="submit">
+                        {% if editando %}Salvar caso{% else %}Adicionar caso{% endif %}
+                    </button>
+                </div>
+            </form>
+        </section>
+    {% else %}
+        <section class="workflow-section">
+            <div class="workflow-heading">
+                <div>
+                    <p class="page-eyebrow">Plano</p>
+                    <h2>{{ plano.nome }}</h2>
+                    <p><strong>Objetivo:</strong> {{ plano.objetivo|linebreaksbr }}</p>
+                    <p><strong>Escopo (caso de uso):</strong> {{ plano.escopo|linebreaksbr }}</p>
+                </div>
+                <span class="records-count">{{ casos|length }}</span>
+            </div>
+            {% if casos %}
+                <div class="test-case-list">
+                    {% for item in casos %}
+                        <article class="test-case-card">
+                            <header>
+                                <h3>{{ item.nome }}</h3>
+                                <span class="status-pill {% if item.status == 'aprovado' %}status-pill-4{% elif item.status == 'aprovado_com_ressalvas' %}status-pill-3{% elif item.status == 'reprovado' %}status-pill-5{% else %}status-pill-1{% endif %}">
+                                    {{ item.get_status_display }}
+                                </span>
+                            </header>
+                            <p>{{ item.descricao|linebreaksbr }}</p>
+                            <dl>
+                                <div>
+                                    <dt>Esperado</dt>
+                                    <dd>{{ item.resultado_esperado|linebreaksbr }}</dd>
+                                </div>
+                                {% if item.resultado_obtido %}
+                                    <div>
+                                        <dt>Obtido</dt>
+                                        <dd>{{ item.resultado_obtido|linebreaksbr }}</dd>
+                                    </div>
+                                {% endif %}
+                                {% if item.observacao %}
+                                    <div>
+                                        <dt>Observação / justificativa</dt>
+                                        <dd>{{ item.observacao|linebreaksbr }}</dd>
+                                    </div>
+                                {% endif %}
+                            </dl>
+                            <div class="test-case-actions">
+                                <a class="table-action" href="{% url 'editar_caso_teste' plano.pk item.pk %}">
+                                    Editar caso
+                                </a>
+                                <a
+                                    class="table-action table-action-danger"
+                                    href="{% url 'excluir_caso_teste' plano.pk item.pk %}"
+                                    aria-label="Excluir caso de teste {{ item.nome }}"
+                                >Excluir caso</a>
+                            </div>
+                            {% if plano.chamado.versao and plano.chamado.build %}
+                                <section class="test-build-execution">
+                                    <div class="test-build-execution-heading">
+                                        <h4>Build: {{ plano.chamado.build.nome }}</h4>
+                                        <a
+                                            class="table-action"
+                                            href="{% url 'relatorio_qualidade_versao' %}?versao={{ plano.chamado.versao_id }}&build={{ plano.chamado.build_id }}"
+                                        >Relatório do build</a>
+                                    </div>
+                                    {% if item.execucoes_registradas %}
+                                        <ul class="test-build-execution-list">
+                                            {% for execucao in item.execucoes_registradas %}
+                                                <li>
+                                                    <strong>
+                                                        {{ execucao.build.nome }} ·
+                                                        {{ execucao.get_status_display }}
+                                                    </strong>
+                                                    <span>
+                                                        Atualizado {{ execucao.data_execucao|date:"d/m/Y H:i" }}
+                                                        {% if execucao.executado_por %}por {{ execucao.executado_por.nome }}{% endif %}
+                                                    </span>
+                                                    {% if execucao.resultado_obtido %}
+                                                        <p>{{ execucao.resultado_obtido|linebreaksbr }}</p>
+                                                    {% endif %}
+                                                    {% if execucao.observacao %}
+                                                        <p><strong>Observação:</strong> {{ execucao.observacao|linebreaksbr }}</p>
+                                                    {% endif %}
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% else %}
+                                        <p class="evidence-empty">Ainda não há resultados registrados por build.</p>
+                                    {% endif %}
+                                    <form
+                                        class="test-build-execution-form"
+                                        method="post"
+                                        action="{% url 'registrar_execucao_teste' plano.pk item.pk %}"
+                                    >
+                                        {% csrf_token %}
+                                        {% if item.execucao_form.non_field_errors %}
+                                            <div class="form-errors" role="alert">
+                                                {{ item.execucao_form.non_field_errors }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="form-fields">
+                                            {% for field in item.execucao_form %}
+                                                {% if field.name == "status" %}
+                                                    <fieldset class="execution-outcome-field">
+                                                        <legend>{{ field.label }}</legend>
+                                                        <div class="execution-outcome-options">
+                                                            {% for radio in field %}
+                                                                <label class="execution-outcome-option execution-outcome-option-{{ forloop.counter }}">
+                                                                    {{ radio.tag }}
+                                                                    <span>{{ radio.choice_label }}</span>
+                                                                </label>
+                                                            {% endfor %}
+                                                        </div>
+                                                        {{ field.errors }}
+                                                    </fieldset>
+                                                {% else %}
+                                                    <p>
+                                                        {{ field.label_tag }}
+                                                        {{ field }}
+                                                        {% if field.help_text %}
+                                                            <span class="helptext">{{ field.help_text }}</span>
+                                                        {% endif %}
+                                                        {{ field.errors }}
+                                                    </p>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                        <button class="button button-quiet" type="submit">
+                                            Salvar resultado no build
+                                        </button>
+                                    </form>
+                                </section>
+                            {% else %}
+                                <p class="workflow-empty">
+                                    Associe uma versão e um build ao chamado para registrar resultados de teste.
+                                    <a href="{% url 'editar_chamado' plano.chamado.pk %}">Editar chamado</a>
+                                </p>
+                            {% endif %}
+                            <section class="test-case-evidence" aria-label="Evidências do caso">
+                                <h4>Evidências</h4>
+                                {% if item.evidencias.all %}
+                                    <ul>
+                                        {% for evidencia_item in item.evidencias.all %}
+                                            <li>
+                                                <div>
+                                                    <strong>{{ evidencia_item.descricao }}</strong>
+                                                    <span>{{ evidencia_item.criado_por.nome }}</span>
+                                                </div>
+                                                {% url 'baixar_evidencia_teste' plano.pk item.pk evidencia_item.pk as url_evidencia %}
+                                                {% if evidencia_item.eh_imagem %}
+                                                    <a
+                                                        class="evidence-preview-link"
+                                                        href="{{ url_evidencia }}?inline=1"
+                                                        target="_blank"
+                                                        rel="noopener"
+                                                        aria-label="Abrir imagem: {{ evidencia_item.descricao }}"
+                                                    >
+                                                        <img
+                                                            class="evidence-image-preview"
+                                                            src="{{ url_evidencia }}?inline=1"
+                                                            alt="{{ evidencia_item.descricao }}"
+                                                            loading="lazy"
+                                                        >
+                                                    </a>
+                                                {% endif %}
+                                                <div class="evidence-actions">
+                                                    <a
+                                                        class="table-action"
+                                                        href="{{ url_evidencia }}"
+                                                    >Baixar</a>
+                                                    <a
+                                                        class="table-action table-action-danger"
+                                                        href="{% url 'excluir_evidencia_teste' plano.pk item.pk evidencia_item.pk %}"
+                                                        aria-label="Excluir evidência {{ evidencia_item.descricao }}"
+                                                    >{% if evidencia_item.eh_imagem %}Excluir imagem{% else %}Excluir evidência{% endif %}</a>
+                                                </div>
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                {% else %}
+                                    <p class="evidence-empty">Nenhuma evidência anexada.</p>
+                                {% endif %}
+                                <form
+                                    class="test-evidence-form"
+                                    method="post"
+                                    enctype="multipart/form-data"
+                                    action="{% url 'adicionar_evidencia_teste' plano.pk item.pk %}"
+                                >
+                                    {% csrf_token %}
+                                    {% if item.evidencia_form.non_field_errors %}
+                                        <div class="form-errors" role="alert">
+                                            {{ item.evidencia_form.non_field_errors }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-fields">{{ item.evidencia_form.as_p }}</div>
+                                    <button class="button button-quiet" type="submit">Anexar evidências</button>
+                                </form>
+                            </section>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="workflow-empty">Este plano ainda não tem casos de teste.</p>
+            {% endif %}
+        </section>
+    {% endif %}
+{% endblock %}

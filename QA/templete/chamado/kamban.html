@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Quadro de chamados | QA Hub{% endblock %}
+{% block eyebrow %}Qualidade{% endblock %}
+{% block heading %}Quadro de chamados{% endblock %}
+{% block intro %}Acompanhe os chamados do seu time por projeto e etapa.{% endblock %}
+{% block page_actions %}
+    <a class="button button-primary" href="{% url 'novo_chamado' %}">+ Novo chamado</a>
+{% endblock %}
+
+{% block content %}
+    <div class="kanban-toolbar">
+        <form class="kanban-filter" method="get">
+            <div class="kanban-filter-field">
+                <label for="kanban-project-filter">Projeto</label>
+                <select id="kanban-project-filter" name="projeto">
+                    <option value="">Todos os projetos</option>
+                    {% for projeto_item in projetos %}
+                        <option value="{{ projeto_item.pk }}" {% if filtro_projeto == projeto_item.pk %}selected{% endif %}>
+                            {{ projeto_item.nome }}
+                        </option>
+                    {% endfor %}
+                    <option value="sem-projeto" {% if filtro_projeto == "sem-projeto" %}selected{% endif %}>
+                        Sem projeto
+                    </option>
+                </select>
+            </div>
+            <div class="kanban-filter-field">
+                <label for="kanban-priority-filter">Prioridade</label>
+                <select id="kanban-priority-filter" name="prioridade">
+                    <option value="">Todas as prioridades</option>
+                    {% for valor, nome in prioridades %}
+                        <option value="{{ valor }}" {% if filtro_prioridade == valor|stringformat:"s" %}selected{% endif %}>
+                            {{ nome }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="kanban-filter-field">
+                <label for="kanban-version-filter">Versão</label>
+                <select id="kanban-version-filter" name="versao">
+                    <option value="">Todas as versões</option>
+                    {% for versao_item in versoes %}
+                        <option value="{{ versao_item.pk }}" {% if filtro_versao == versao_item.pk %}selected{% endif %}>
+                            {{ versao_item.nome }}
+                        </option>
+                    {% endfor %}
+                    <option value="sem-versao" {% if filtro_versao == "sem-versao" %}selected{% endif %}>
+                        Sem versão
+                    </option>
+                </select>
+            </div>
+            <button class="button button-primary" type="submit">Filtrar</button>
+            {% if filtro_projeto or filtro_prioridade or filtro_versao %}
+                <a class="button button-quiet" href="{% url 'kanban_chamados' %}">Limpar filtro</a>
+            {% endif %}
+        </form>
+
+        <div class="kanban-summary">
+            <span>{{ total_chamados }} chamado{{ total_chamados|pluralize:"s" }}{% if filtro_projeto or filtro_prioridade or filtro_versao %} no filtro selecionado{% else %} no quadro{% endif %}</span>
+        </div>
+    </div>
+
+    {% if filtro_invalido %}
+        <p class="kanban-empty" role="status">Um ou mais filtros selecionados não estão disponíveis para os chamados deste time.</p>
+    {% elif not total_chamados %}
+        <p class="kanban-empty" role="status">Nenhum chamado corresponde aos filtros atuais. As colunas continuam disponíveis para acompanhamento.</p>
+    {% endif %}
+
+    <section class="kanban-project-section" aria-label="Quadro {{ nome_quadro }}">
+        <header class="kanban-project-heading">
+            <h2>{{ nome_quadro }}</h2>
+        </header>
+        <div class="kanban-board" aria-label="Chamados organizados por etapa">
+            {% for coluna in colunas %}
+                <section class="kanban-column kanban-status-{{ coluna.valor }}">
+                        <header class="kanban-column-heading">
+                            <h3>{{ coluna.nome }}</h3>
+                            <span class="kanban-count">{{ coluna.chamados|length }}</span>
+                        </header>
+                        <div class="kanban-cards">
+                            {% for item in coluna.chamados %}
+                                <article class="kanban-card">
+                                    <div class="kanban-card-topline">
+                                        <span class="kanban-card-code">#{{ item.codigo|slice:":8" }}</span>
+                                        <span class="kanban-card-date">{{ item.data_criacao|date:"d/m/Y" }}</span>
+                                    </div>
+                                    <h4>
+                                        <a href="{% url 'editar_chamado' item.pk %}">{{ item.titulo }}</a>
+                                    </h4>
+                                    <p class="kanban-card-description">{{ item.descricao|truncatechars:130 }}</p>
+                                    <dl class="kanban-card-meta">
+                                        <div>
+                                            <dt>Projeto</dt>
+                                            <dd>{% if item.projeto %}{{ item.projeto.nome }}{% else %}Não informado{% endif %}</dd>
+                                        </div>
+                                        <div>
+                                            <dt>Prioridade</dt>
+                                            <dd>{{ item.get_prioridade_display }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt>Impacto</dt>
+                                            <dd>{{ item.get_impacto_display }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt>Módulo</dt>
+                                            <dd>{% if item.modulo %}{{ item.modulo.nome }}{% else %}Não informado{% endif %}</dd>
+                                        </div>
+                                        <div>
+                                            <dt>Versão</dt>
+                                            <dd>{% if item.versao %}{{ item.versao.nome }}{% else %}Não informada{% endif %}</dd>
+                                        </div>
+                                        <div>
+                                            <dt>Grupo</dt>
+                                            <dd>{{ item.grupo.nome }} / {{ item.subgrupo.nome }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt>Responsável</dt>
+                                            <dd>{{ item.atribuido_para.nome }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt>Previsão</dt>
+                                            <dd>{{ item.data_previsao|date:"d/m/Y H:i" }}</dd>
+                                        </div>
+                                    </dl>
+                                    <form
+                                        class="kanban-status-form"
+                                        method="post"
+                                        action="{% url 'alterar_status_chamado' item.pk %}"
+                                    >
+                                        {% csrf_token %}
+                                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                        <label for="kanban-status-{{ item.pk }}">Situação</label>
+                                        <select id="kanban-status-{{ item.pk }}" name="status">
+                                            {% for status_valor, status_nome in status_choices %}
+                                                <option value="{{ status_valor }}" {% if item.status == status_valor %}selected{% endif %}>
+                                                    {{ status_nome }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                        <button class="button button-quiet" type="submit">Atualizar</button>
+                                    </form>
+                                    <footer class="kanban-card-footer">
+                                        <span>{{ item.planos_teste.all|length }} plano{{ item.planos_teste.all|length|pluralize:"s" }}</span>
+                                        <div class="kanban-card-actions">
+                                            <a href="{% url 'editar_chamado' item.pk %}">Abrir</a>
+                                            <a
+                                                class="button button-danger kanban-delete-button"
+                                                href="{% url 'excluir_chamado' item.pk %}"
+                                                aria-label="Excluir chamado {{ item.titulo }}"
+                                            >Excluir</a>
+                                        </div>
+                                    </footer>
+                                </article>
+                            {% empty %}
+                                <p class="kanban-empty">Nenhum chamado nesta etapa.</p>
+                            {% endfor %}
+                        </div>
+                </section>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}

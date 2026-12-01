@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}Qualidade da versão e build | QA Hub{% endblock %}
+{% block eyebrow %}Relatórios{% endblock %}
+{% block heading %}Qualidade da versão e build{% endblock %}
+{% block intro %}Consulte a execução dos casos de teste e o andamento dos chamados para uma versão e um build específicos.{% endblock %}
+{% block page_actions %}
+    {% if versao %}
+        <a
+            class="button button-quiet"
+            href="{% url 'gerenciar_builds' versao.pk %}"
+        >Gerenciar builds</a>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <section class="quality-report-filters">
+        <form method="get">
+            <div class="workflow-selector-field">
+                <label for="quality-version">Versão</label>
+                <select id="quality-version" name="versao" required>
+                    <option value="">Selecione uma versão</option>
+                    {% for item in versoes %}
+                        <option value="{{ item.pk }}" {% if versao.pk == item.pk %}selected{% endif %}>
+                            {{ item.nome }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="workflow-selector-field">
+                <label for="quality-build">Build</label>
+                <select id="quality-build" name="build" {% if not versao %}disabled{% endif %}>
+                    <option value="">Último build da versão</option>
+                    {% for item in builds %}
+                        <option value="{{ item.pk }}" {% if build.pk == item.pk %}selected{% endif %}>
+                            {{ item.nome }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button class="button button-primary" type="submit">Gerar relatório</button>
+        </form>
+    </section>
+
+    {% if versao_invalida %}
+        <p class="workflow-empty" role="status">A versão selecionada não está disponível para sua equipe.</p>
+    {% elif build_invalido %}
+        <p class="workflow-empty" role="status">O build não pertence à versão selecionada. Selecione um build válido e gere o relatório.</p>
+    {% elif not versoes %}
+        <section class="workflow-empty">
+            Nenhuma versão está cadastrada para sua equipe.
+            <a href="{% url 'cadastro_versao' %}">Cadastrar versão</a>
+        </section>
+    {% elif versao and not builds %}
+        <section class="workflow-empty">
+            A versão <strong>{{ versao.nome }}</strong> ainda não possui builds.
+            <a href="{% url 'gerenciar_builds' versao.pk %}">Cadastrar o primeiro build</a>
+        </section>
+    {% elif build %}
+        <section class="quality-report-summary">
+            <div>
+                <p class="page-eyebrow">Versão</p>
+                <h2>{{ versao.nome }}</h2>
+                <p>{{ versao.descricao }}</p>
+                <span>Lançamento: {{ versao.data_lancamento|date:"d/m/Y H:i" }}</span>
+            </div>
+            <div>
+                <p class="page-eyebrow">Build avaliado</p>
+                <h2>{{ build.nome }}</h2>
+                <p>{% if build.descricao %}{{ build.descricao }}{% else %}Sem descrição adicional.{% endif %}</p>
+                <span>Cadastrado em {{ build.data_criacao|date:"d/m/Y H:i" }}</span>
+            </div>
+        </section>
+
+        <section class="quality-report-metrics" aria-label="Indicadores de qualidade">
+            <article>
+                <span>Chamados da versão</span>
+                <strong>{{ total_chamados }}</strong>
+            </article>
+            <article>
+                <span>Casos no escopo</span>
+                <strong>{{ total_casos }}</strong>
+            </article>
+            <article>
+                <span>Casos executados neste build</span>
+                <strong>{{ execucoes_registradas }} / {{ total_casos }}</strong>
+            </article>
+            <article>
+                <span>Cobertura de execução</span>
+                <strong>{{ taxa_execucao }}%</strong>
+            </article>
+            <article>
+                <span>Taxa de aprovação plena dos casos executados</span>
+                <strong>{{ taxa_aprovacao_plena }}%</strong>
+            </article>
+            <article>
+                <span>Casos pendentes</span>
+                <strong>{{ casos_pendentes }}</strong>
+            </article>
+        </section>
+
+        <section class="quality-report-section">
+            <div class="workflow-heading">
+                <div>
+                    <p class="page-eyebrow">Resultados do build</p>
+                    <h2>Distribuição dos casos</h2>
+                </div>
+            </div>
+            <div class="quality-result-list">
+                {% for item in resultados %}
+                    <div class="quality-result-row">
+                        <div>
+                            <span class="quality-result-dot quality-result-{{ item.css_class }}"></span>
+                            <strong>{{ item.nome }}</strong>
+                            <span>{{ item.total }}</span>
+                        </div>
+                        <div class="quality-result-track">
+                            <span
+                                class="quality-result-fill quality-result-{{ item.css_class }}"
+                                style="width: {% if total_casos %}{% widthratio item.total total_casos 100 %}{% else %}0{% endif %}%"
+                            ></span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            <p class="quality-report-note">
+                Cobertura = casos com resultado diferente de Pendente ÷ casos no escopo.
+                Aprovação plena = casos Aprovados ÷ casos executados. Resultados com ressalvas
+                são apresentados separadamente e não contam como aprovação plena.
+            </p>
+            <p class="quality-report-note">
+                Somente resultados registrados por meio de
+                <strong>Salvar resultado no build</strong> são
+                atribuídos ao build. Resultados anteriores sem build associado não são
+                atribuídos automaticamente.
+            </p>
+        </section>
+
+        <section class="quality-report-section">
+            <div class="workflow-heading">
+                <div>
+                    <p class="page-eyebrow">Chamados do build</p>
+                    <h2>Chamados incluídos</h2>
+                </div>
+            </div>
+            {% if chamados %}
+                <div class="records-table-wrap">
+                    <table class="records-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Chamado</th>
+                                <th scope="col">Situação</th>
+                                <th scope="col">Responsável</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in chamados %}
+                                <tr>
+                                    <td>
+                                        <a
+                                            class="table-action"
+                                            href="{% url 'editar_chamado' item.pk %}"
+                                        >{{ item.titulo }}</a>
+                                    </td>
+                                    <td>{{ item.get_status_display }}</td>
+                                    <td>{{ item.atribuido_para.nome }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="workflow-empty">Nenhum chamado está associado a este build.</p>
+            {% endif %}
+        </section>
+
+        <section class="quality-report-section">
+            <div class="workflow-heading">
+                <div>
+                    <p class="page-eyebrow">Chamados</p>
+                    <h2>Distribuição por situação</h2>
+                </div>
+            </div>
+            <div class="quality-ticket-statuses">
+                {% for item in status_chamados %}
+                    <div><span>{{ item.nome }}</span><strong>{{ item.total }}</strong></div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="quality-report-section">
+            <div class="workflow-heading">
+                <div>
+                    <p class="page-eyebrow">Detalhamento</p>
+                    <h2>Casos de teste deste build</h2>
+                </div>
+            </div>
+            {% if casos %}
+                <div class="records-table-wrap">
+                    <table class="records-table quality-case-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Chamado / plano</th>
+                                <th scope="col">Caso</th>
+                                <th scope="col">Resultado</th>
+                                <th scope="col">Resultado obtido</th>
+                                <th scope="col">Atualizado</th>
+                                <th scope="col">Acesso</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for caso in casos %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ caso.plano_teste.chamado.titulo }}</strong>
+                                        <span>{{ caso.plano_teste.nome }}</span>
+                                    </td>
+                                    <td>{{ caso.nome }}</td>
+                                    <td>
+                                        <span class="quality-status quality-status-{{ caso.status_build_class }}">
+                                            {{ caso.status_build_label }}
+                                        </span>
+                                        {% if caso.execucao_build.observacao %}
+                                            <small>{{ caso.execucao_build.observacao }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if caso.execucao_build.resultado_obtido %}
+                                            {{ caso.execucao_build.resultado_obtido|linebreaksbr }}
+                                        {% else %}
+                                            <span class="quality-muted">Não informado</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if caso.execucao_build %}
+                                            {{ caso.execucao_build.data_execucao|date:"d/m/Y H:i" }}
+                                            {% if caso.execucao_build.executado_por %}
+                                                <span>{{ caso.execucao_build.executado_por.nome }}</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="quality-muted">Sem execução</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a
+                                            class="table-action"
+                                            href="{% url 'casos_teste' caso.plano_teste.pk %}"
+                                        >Abrir caso</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="workflow-empty">Não há casos de teste associados aos chamados deste build.</p>
+            {% endif %}
+        </section>
+    {% endif %}
+{% endblock %}

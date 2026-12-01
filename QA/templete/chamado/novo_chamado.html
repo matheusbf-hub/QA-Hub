@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Novo chamado | QA Hub{% endblock %}
+{% block eyebrow %}Chamados{% endblock %}
+{% block heading %}Novo chamado{% endblock %}
+{% block intro %}Registre a solicitação e defina o grupo, o responsável e a previsão.{% endblock %}
+{% block page_actions %}
+    <a class="button button-quiet" href="{% url 'kanban_chamados' %}">Voltar ao quadro</a>
+{% endblock %}
+
+{% block content %}
+    <section class="form-card ticket-form-card">
+        <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="form-fields">{{ form.as_p }}</div>
+            <div class="form-actions">
+                <button class="primary-button" type="submit">Criar chamado</button>
+            </div>
+        </form>
+    </section>
+{% endblock %}

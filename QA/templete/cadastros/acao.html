@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}{% if editando %}Editar ação{% else %}Cadastrar ação{% endif %} | QA Hub{% endblock %}
+{% block eyebrow %}Cadastros{% endblock %}
+{% block heading %}{% if editando %}Editar ação{% else %}Cadastrar ação{% endif %}{% endblock %}
+{% block intro %}Cadastre ações que poderão ser associadas aos chamados.{% endblock %}
+
+{% block content %}
+    <section class="form-card">
+        <form method="post" action="{% if editando %}{% url 'editar_acao' registro.pk %}{% else %}{% url 'cadastro_acao' %}{% endif %}">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="form-fields">{{ form.as_p }}</div>
+            <div class="form-actions">
+                {% if editando %}
+                    <a class="button button-quiet" href="{% url 'cadastro_acao' %}">Cancelar</a>
+                {% endif %}
+                <button class="primary-button" type="submit">{% if editando %}Salvar alterações{% else %}Cadastrar ação{% endif %}</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="records-section" aria-labelledby="acoes-title">
+        <div class="records-heading">
+            <div>
+                <h2 id="acoes-title">Ações cadastradas</h2>
+                <p>Ações disponíveis para os chamados.</p>
+            </div>
+            <span class="records-count">{{ registros|length }}</span>
+        </div>
+        <div class="records-table-wrap">
+            <table class="records-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Ação</th>
+                        <th scope="col">Descrição</th>
+                        <th scope="col">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in registros %}
+                        <tr>
+                            <td>{{ item.nome }}</td>
+                            <td>{{ item.descricao|truncatechars:90 }}</td>
+                            <td class="record-actions">
+                                <a class="table-action" href="{% url 'editar_acao' item.pk %}">Editar</a>
+                                <a class="table-action table-action-danger" href="{% url 'excluir_acao' item.pk %}">Excluir</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="records-empty">Nenhuma ação cadastrada ainda.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

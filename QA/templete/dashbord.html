@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | QA Hub{% endblock %}
+{% block eyebrow %}Overview{% endblock %}
+{% block heading %}Visão geral{% endblock %}
+{% block intro %}
+    {% if profile %}
+        Acompanhe a qualidade e o andamento dos chamados do time {{ profile.time.nome }}.
+    {% else %}
+        Acompanhe indicadores, chamados e atividades recentes da equipe.
+    {% endif %}
+{% endblock %}
+{% block page_actions %}
+    <a class="button button-primary" href="{% url 'kanban_chamados' %}">Abrir Kanban</a>
+{% endblock %}
+
+{% block content %}
+    <div class="dashboard-tabs" aria-label="Seções do dashboard">
+        <a class="dashboard-tab dashboard-tab-active" href="#dashboard">Dashboard</a>
+        <a
+            class="dashboard-tab"
+            href="{% url 'relatorio_qualidade_versao' %}{% if release %}?versao={{ release.pk }}{% endif %}"
+        >Qualidade da versão</a>
+    </div>
+
+    <div class="dashboard-page" id="dashboard">
+        <main class="dashboard-main">
+            <section class="dashboard-grid" aria-label="Indicadores de qualidade">
+                <article class="dashboard-card" id="release-quality">
+                    <header class="dashboard-card-heading">
+                        <span class="dashboard-card-icon" aria-hidden="true">R</span>
+                        <h2>Prontidão da versão</h2>
+                    </header>
+                    {% if release %}
+                        <div class="dashboard-release-title">
+                            <strong>{{ release.nome }}</strong>
+                            <span class="dashboard-release-badge">Em acompanhamento</span>
+                        </div>
+                        {% if latest_build %}
+                            <p class="dashboard-muted">Último build: {{ latest_build.nome }}</p>
+                        {% else %}
+                            <p class="dashboard-muted">Nenhum build cadastrado para esta versão.</p>
+                        {% endif %}
+                        <p class="dashboard-muted">{{ release.data_lancamento|date:"d/m/Y H:i" }}</p>
+                        <p class="dashboard-release-count">{{ release.descricao|truncatechars:76 }}</p>
+                        <div class="dashboard-progress-row">
+                            <div class="dashboard-progress-label">
+                                <span>Chamados concluídos</span>
+                                <strong>{{ release_progress }}%</strong>
+                            </div>
+                            <div class="dashboard-progress-track">
+                                <span style="width: {{ release_progress }}%"></span>
+                            </div>
+                        </div>
+                        <div class="dashboard-progress-row">
+                            <div class="dashboard-progress-label">
+                                <span>
+                                    {% if latest_build %}Casos aprovados no último build{% else %}Casos aprovados{% endif %}
+                                </span>
+                                <strong>{{ release_test_progress }}%</strong>
+                            </div>
+                            <div class="dashboard-progress-track dashboard-progress-green">
+                                <span style="width: {{ release_test_progress }}%"></span>
+                            </div>
+                        </div>
+                        <p class="dashboard-release-date">
+                            {% if days_until_release > 0 %}
+                                Lançamento em {{ days_until_release }} dia{{ days_until_release|pluralize:"s" }}
+                            {% elif days_until_release == 0 %}
+                                Lançamento previsto para hoje
+                            {% else %}
+                                Data de lançamento passou há {{ days_since_release }} dia{{ days_since_release|pluralize:"s" }}
+                            {% endif %}
+                        </p>
+                        <a
+                            class="button button-quiet dashboard-report-link"
+                            href="{% url 'relatorio_qualidade_versao' %}?versao={{ release.pk }}"
+                        >Relatório de qualidade da versão</a>
+                    {% else %}
+                        <div class="dashboard-empty">
+                            <strong>Nenhuma versão cadastrada</strong>
+                            <span>Cadastre uma versão para acompanhar a prontidão da entrega.</span>
+                            <a href="{% url 'cadastro_versao' %}">Cadastrar versão</a>
+                        </div>
+                    {% endif %}
+                </article>
+
+                <article class="dashboard-card">
+                    <header class="dashboard-card-heading">
+                        <span class="dashboard-card-icon" aria-hidden="true">C</span>
+                        <h2>Cobertura de testes</h2>
+                    </header>
+                    <div class="dashboard-gauge" style="--gauge-value: {{ coverage_percent }}%">
+                        <span>{{ coverage_percent }}%</span>
+                    </div>
+                    <p class="dashboard-card-caption">
+                        {{ chamados_com_casos }} de {{ total_chamados }} chamado{{ total_chamados|pluralize:"s" }}
+                        com casos de teste vinculados
+                    </p>
+                </article>
+
+                <article class="dashboard-card">
+                    <header class="dashboard-card-heading">
+                        <span class="dashboard-card-icon" aria-hidden="true">!</span>
+                        <h2>Chamados por etapa</h2>
+                    </header>
+                    <div class="dashboard-breakdown">
+                        {% for item in status_breakdown %}
+                            <div class="dashboard-breakdown-row">
+                                <div class="dashboard-breakdown-label">
+                                    <span>{{ item.nome }}</span>
+                                    <strong>{{ item.total }}</strong>
+                                </div>
+                                <div class="dashboard-breakdown-track">
+                                    <span class="dashboard-status-bar-{{ item.valor }}" style="width: {{ item.percentual }}%"></span>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <p class="dashboard-empty-inline">Nenhum chamado para exibir.</p>
+                        {% endfor %}
+                    </div>
+                </article>
+
+                <article class="dashboard-card" id="test-execution">
+                    <header class="dashboard-card-heading">
+                        <span class="dashboard-card-icon" aria-hidden="true">T</span>
+                        <h2>Execução de testes</h2>
+                    </header>
+                    <div class="dashboard-test-total">
+                        <strong>{{ total_casos }}</strong>
+                        <span>casos cadastrados</span>
+                    </div>
+                    <div class="dashboard-segment-track" aria-label="Distribuição dos resultados dos casos">
+                        {% for item in execution_breakdown %}
+                            <span class="dashboard-segment-{{ item.css_class }}" style="width: {{ item.percentual }}%"></span>
+                        {% endfor %}
+                    </div>
+                    <div class="dashboard-legend">
+                        {% for item in execution_breakdown %}
+                            <div>
+                                <span class="dashboard-legend-dot dashboard-dot-{{ item.css_class }}"></span>
+                                <span>{{ item.label }}</span>
+                                <strong>{{ item.total }}</strong>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </article>
+
+                <article class="dashboard-card">
+                    <header class="dashboard-card-heading">
+                        <span class="dashboard-card-icon" aria-hidden="true">↗</span>
+                        <h2>Atividade recente</h2>
+                    </header>
+                    <p class="dashboard-card-caption">Eventos registrados nos últimos 7 dias</p>
+                    <div class="dashboard-trend-chart" aria-label="Eventos por dia nos últimos sete dias">
+                        {% for day in activity_trend %}
+                            <div class="dashboard-trend-column">
+                                <div class="dashboard-trend-bar">
+                                    <span style="height: {{ day.height }}%"></span>
+                                </div>
+                                <span class="dashboard-trend-label">{{ day.label }}</span>
+                                <span class="dashboard-trend-date">{{ day.date }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </article>
+
+                <article class="dashboard-card">
+                    <header class="dashboard-card-heading">
+                        <span class="dashboard-card-icon" aria-hidden="true">L</span>
+                        <h2>Chamados recentes</h2>
+                    </header>
+                    <div class="dashboard-recent-list">
+                        {% for item in recent_chamados %}
+                            <a class="dashboard-ticket-row" href="{% url 'editar_chamado' item.pk %}">
+                                <span class="dashboard-ticket-mark dashboard-status-mark-{{ item.status }}"></span>
+                                <span class="dashboard-ticket-copy">
+                                    <strong>{{ item.titulo }}</strong>
+                                    <small>{{ item.get_status_display }} · {{ item.atribuido_para.nome }}</small>
+                                </span>
+                                <span class="dashboard-priority-tag dashboard-priority-tag-{{ item.prioridade }}">
+                                    {{ item.get_prioridade_display }}
+                                </span>
+                            </a>
+                        {% empty %}
+                            <p class="dashboard-empty-inline">Ainda não há chamados cadastrados.</p>
+                        {% endfor %}
+                    </div>
+                </article>
+            </section>
+        </main>
+
+        <aside class="dashboard-sidebar">
+            <section class="dashboard-side-card" aria-labelledby="dashboard-comments-title">
+                <header class="dashboard-side-heading">
+                    <h2 id="dashboard-comments-title">Comentários</h2>
+                    <a href="{% url 'kanban_chamados' %}">Ver chamados</a>
+                </header>
+                <div class="dashboard-message-list">
+                    {% for item in recent_comments %}
+                        <article class="dashboard-message">
+                            <span class="dashboard-avatar" aria-hidden="true">{{ item.criado_por.nome|first|upper }}</span>
+                            <div class="dashboard-message-body">
+                                <div class="dashboard-message-meta">
+                                    <strong>{{ item.criado_por.nome }}</strong>
+                                    <time datetime="{{ item.data_criacao|date:'c' }}">{{ item.data_criacao|date:"H:i" }}</time>
+                                </div>
+                                <a href="{% url 'editar_chamado' item.chamado.pk %}">{{ item.chamado.titulo }}</a>
+                                <p>{{ item.texto|truncatechars:90 }}</p>
+                            </div>
+                        </article>
+                    {% empty %}
+                        <p class="dashboard-empty-inline">Nenhum comentário recente.</p>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="dashboard-side-card" aria-labelledby="dashboard-activity-title">
+                <header class="dashboard-side-heading">
+                    <h2 id="dashboard-activity-title">Atividades</h2>
+                    <a href="{% url 'kanban_chamados' %}">Ver quadro</a>
+                </header>
+                <div class="dashboard-activity-list">
+                    {% for item in recent_events %}
+                        <a class="dashboard-activity" href="{% url 'editar_chamado' item.chamado.pk %}">
+                            <span class="dashboard-activity-icon" aria-hidden="true">↻</span>
+                            <span class="dashboard-activity-copy">
+                                <strong>{{ item.chamado.titulo }}</strong>
+                                <span>{{ item.descricao_alteracao|truncatechars:72 }}</span>
+                            </span>
+                            <time datetime="{{ item.data_alteracao|date:'c' }}">{{ item.data_alteracao|date:"d/m" }}</time>
+                        </a>
+                    {% empty %}
+                        <p class="dashboard-empty-inline">Nenhuma atividade registrada.</p>
+                    {% endfor %}
+                </div>
+            </section>
+        </aside>
+    </div>
+{% endblock %}

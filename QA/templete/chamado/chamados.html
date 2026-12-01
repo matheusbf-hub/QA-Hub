@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Editar chamado | QA Hub{% endblock %}
+{% block eyebrow %}Chamados{% endblock %}
+{% block heading %}Editar chamado{% endblock %}
+{% block intro %}Atualize os dados e a etapa. Depois, crie o plano de teste e seus casos.{% endblock %}
+{% block page_actions %}
+    <a class="button button-quiet" href="{% url 'kanban_chamados' %}">Voltar ao quadro</a>
+    <a class="button button-primary" href="{% url 'planos_teste_chamado' chamado.pk %}">Plano de teste</a>
+{% endblock %}
+
+{% block content %}
+    <div class="ticket-detail-layout">
+        <div class="ticket-main-column">
+            <section class="form-card ticket-form-card">
+                <div class="ticket-edit-summary">
+                    <span class="status-pill status-pill-{{ chamado.status }}">{{ chamado.get_status_display }}</span>
+                    <span>Criado em {{ chamado.data_criacao|date:"d/m/Y H:i" }}</span>
+                    {% if chamado.data_conclusao %}
+                        <span>Concluído em {{ chamado.data_conclusao|date:"d/m/Y H:i" }}</span>
+                    {% endif %}
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="form-fields">{{ form.as_p }}</div>
+                    <div class="form-actions">
+                        <button class="primary-button" type="submit">Salvar alterações</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="workflow-section">
+                <div class="workflow-heading">
+                    <div>
+                        <p class="page-eyebrow">Próxima etapa</p>
+                        <h2>Plano e casos de teste</h2>
+                        <p>Estruture a validação do chamado com planos e cenários executáveis.</p>
+                    </div>
+                    <a class="button button-primary" href="{% url 'planos_teste_chamado' chamado.pk %}">
+                        Gerenciar planos
+                    </a>
+                </div>
+                <div class="workflow-test-selectors" data-test-selector>
+                    <div class="workflow-selector-field">
+                        <label for="ticket-plan-select">Plano de teste</label>
+                        <select id="ticket-plan-select" data-test-plan>
+                            <option value="">Selecione um plano</option>
+                            {% for plano in planos %}
+                                <option
+                                    value="{{ plano.pk }}"
+                                    data-cases-url="{% url 'casos_teste' plano.pk %}"
+                                >{{ plano.nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="workflow-selector-field">
+                        <label for="ticket-case-select">Caso de teste</label>
+                        <select id="ticket-case-select" data-test-case disabled>
+                            <option value="">Selecione um plano primeiro</option>
+                            {% for plano in planos %}
+                                {% for caso in plano.casos_teste.all %}
+                                    <option
+                                        value="{{ caso.pk }}"
+                                        data-plan-id="{{ plano.pk }}"
+                                        data-case-url="{% url 'editar_caso_teste' plano.pk caso.pk %}"
+                                        hidden
+                                        disabled
+                                    >{{ caso.nome }}</option>
+                                {% endfor %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="workflow-selector-actions">
+                        <a
+                            class="button button-quiet"
+                            href="{% url 'planos_teste_chamado' chamado.pk %}"
+                            data-open-test-plan
+                        >Abrir plano</a>
+                        <a
+                            class="button button-primary"
+                            href="#"
+                            aria-disabled="true"
+                            tabindex="-1"
+                            data-open-test-case
+                        >Abrir caso</a>
+                    </div>
+                </div>
+                {% if planos %}
+                    <ul class="workflow-list">
+                        {% for plano in planos %}
+                            <li>
+                                <div>
+                                    <strong>{{ plano.nome }}</strong>
+                                    <span>{{ plano.casos_teste.count }} caso{{ plano.casos_teste.count|pluralize:"s" }}</span>
+                                </div>
+                                <a class="table-action" href="{% url 'casos_teste' plano.pk %}">Abrir casos</a>
+                                <a
+                                    class="table-action table-action-danger"
+                                    href="{% url 'excluir_plano_teste' plano.pk %}"
+                                >Excluir plano</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="workflow-empty">Ainda não há plano de teste para este chamado.</p>
+                {% endif %}
+            </section>
+        </div>
+
+        <aside class="workflow-section ticket-history-panel" aria-labelledby="ticket-history-title">
+            <section class="ticket-assignee-entry" aria-labelledby="ticket-assignee-title">
+                <div class="ticket-assignee-current">
+                    <p class="page-eyebrow">Atribuído a</p>
+                    <h2 id="ticket-assignee-title">
+                        {{ chamado.atribuido_para.nome }}
+                        {% if chamado.atribuido_para.sobrenome %}{{ chamado.atribuido_para.sobrenome }}{% endif %}
+                    </h2>
+                </div>
+                <form
+                    class="ticket-assignee-form"
+                    method="post"
+                    action="{% url 'alterar_responsavel_chamado' chamado.pk %}"
+                >
+                    {% csrf_token %}
+                    <div class="form-fields">{{ responsavel_form.as_p }}</div>
+                    <button class="primary-button" type="submit">Alterar responsável</button>
+                </form>
+            </section>
+            <div class="workflow-heading">
+                <div>
+                    <p class="page-eyebrow">Rastreabilidade</p>
+                    <h2 id="ticket-history-title">Histórico de alterações</h2>
+                    <p>Eventos mais recentes primeiro.</p>
+                </div>
+                <span class="records-count">{{ historicos|length }}</span>
+            </div>
+            <div class="ticket-status-entry">
+                <h3>Alterar situação</h3>
+                <form
+                    class="ticket-status-form"
+                    method="post"
+                    action="{% url 'alterar_status_chamado' chamado.pk %}"
+                >
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <label for="ticket-status-{{ chamado.pk }}">Nova situação</label>
+                    <select id="ticket-status-{{ chamado.pk }}" name="status">
+                        {% for status_valor, status_nome in status_choices %}
+                            <option value="{{ status_valor }}" {% if chamado.status == status_valor %}selected{% endif %}>
+                                {{ status_nome }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <button class="primary-button" type="submit">Atualizar situação</button>
+                </form>
+            </div>
+            <div class="ticket-event-entry">
+                <h3>Incluir evento</h3>
+                <form
+                    class="ticket-event-form"
+                    method="post"
+                    action="{% url 'incluir_evento_chamado' chamado.pk %}"
+                >
+                    {% csrf_token %}
+                    {% if evento_form.non_field_errors %}
+                            <div class="form-errors" role="alert">{{ evento_form.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="form-fields">{{ evento_form.as_p }}</div>
+                    <button class="primary-button" type="submit">Adicionar evento</button>
+                </form>
+            </div>
+            {% if historicos %}
+                <ol class="ticket-history">
+                    {% for evento in historicos %}
+                            <li class="ticket-history-item {% if 'evento adicionado:' in evento.descricao_alteracao|lower %}ticket-history-manual{% elif 'criado' in evento.descricao_alteracao|lower %}ticket-history-created{% elif 'etapa:' in evento.descricao_alteracao|lower or 'situação:' in evento.descricao_alteracao|lower %}ticket-history-status{% else %}ticket-history-update{% endif %}">
+                                <span class="ticket-history-marker" aria-hidden="true">{{ forloop.counter }}</span>
+                                <article class="ticket-history-card">
+                                    <header>
+                                        {% if "evento adicionado:" in evento.descricao_alteracao|lower %}
+                                            <span class="ticket-history-type">Evento</span>
+                                        {% elif "criado" in evento.descricao_alteracao|lower %}
+                                            <span class="ticket-history-type">Abertura</span>
+                                        {% elif "etapa:" in evento.descricao_alteracao|lower or "situação:" in evento.descricao_alteracao|lower %}
+                                            <span class="ticket-history-type">Mudança de etapa</span>
+                                        {% else %}
+                                            <span class="ticket-history-type">Atualização</span>
+                                        {% endif %}
+                                        <time datetime="{{ evento.data_alteracao|date:'c' }}">
+                                            {{ evento.data_alteracao|date:"d/m/Y H:i" }}
+                                        </time>
+                                    </header>
+                                    <p>{{ evento.descricao_alteracao|linebreaksbr }}</p>
+                                </article>
+                        </li>
+                    {% endfor %}
+                </ol>
+            {% else %}
+                <p class="workflow-empty">Ainda não há alterações registradas.</p>
+            {% endif %}
+        </aside>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/test_selectors.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Meu perfil | QA Hub{% endblock %}
+{% block eyebrow %}Conta{% endblock %}
+{% block heading %}Meu perfil{% endblock %}
+{% block intro %}Atualize seus dados cadastrais, equipe, nome de login e senha.{% endblock %}
+
+{% block content %}
+    <nav class="profile-tabs" aria-label="Abas do perfil">
+        <a
+            href="{% url 'editar_perfil' %}?aba=dados"
+            {% if active_tab == "dados" %}aria-current="page"{% endif %}
+        >Dados do cadastro</a>
+        <a
+            href="{% url 'editar_perfil' %}?aba=senha"
+            {% if active_tab == "senha" %}aria-current="page"{% endif %}
+        >Alterar senha</a>
+    </nav>
+
+    {% if active_tab == "dados" %}
+    <section class="form-card ticket-form-card">
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="profile">
+            {% if form.non_field_errors %}
+                <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="form-fields">{{ form.as_p }}</div>
+            <div class="form-actions">
+                <button class="primary-button" type="submit">Salvar dados</button>
+            </div>
+        </form>
+    </section>
+    {% else %}
+    <section class="form-card ticket-form-card">
+        <h2>Alterar senha</h2>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="password">
+            {% if password_form.non_field_errors %}
+                <div class="form-errors" role="alert">{{ password_form.non_field_errors }}</div>
+            {% endif %}
+            <div class="form-fields">{{ password_form.as_p }}</div>
+            <div class="form-actions">
+                <button class="primary-button" type="submit">Alterar senha</button>
+            </div>
+        </form>
+    </section>
+    {% endif %}
+{% endblock %}

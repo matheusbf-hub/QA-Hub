@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}{% if editando %}Editar projeto{% else %}Cadastrar projeto{% endif %} | QA Hub{% endblock %}
+{% block eyebrow %}Cadastros{% endblock %}
+{% block heading %}{% if editando %}Editar projeto{% else %}Cadastrar projeto{% endif %}{% endblock %}
+{% block intro %}Cadastre projetos compartilhados entre os times para associá-los aos chamados.{% endblock %}
+
+{% block content %}
+    <section class="form-card">
+        <form method="post" action="{% if editando %}{% url 'editar_projeto' registro.pk %}{% else %}{% url 'cadastro_projeto' %}{% endif %}">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="form-fields">{{ form.as_p }}</div>
+            <div class="form-actions">
+                {% if editando %}
+                    <a class="button button-quiet" href="{% url 'cadastro_projeto' %}">Cancelar</a>
+                {% endif %}
+                <button class="primary-button" type="submit">{% if editando %}Salvar alterações{% else %}Cadastrar projeto{% endif %}</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="records-section" aria-labelledby="projetos-title">
+        <div class="records-heading">
+            <div>
+                <h2 id="projetos-title">Projetos cadastrados</h2>
+                <p>Este catálogo não está associado a um time específico.</p>
+            </div>
+            <span class="records-count">{{ registros|length }}</span>
+        </div>
+        <div class="records-table-wrap">
+            <table class="records-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Projeto</th>
+                        <th scope="col">Chamados vinculados</th>
+                        <th scope="col">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in registros %}
+                        <tr>
+                            <td>{{ item.nome }}</td>
+                            <td>{{ item.chamados.count }}</td>
+                            <td class="record-actions">
+                                <a class="table-action" href="{% url 'editar_projeto' item.pk %}">Editar</a>
+                                <a class="table-action table-action-danger" href="{% url 'excluir_projeto' item.pk %}">Excluir</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="records-empty">Nenhum projeto cadastrado ainda.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}
