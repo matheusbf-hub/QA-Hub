@@ -39,6 +39,14 @@ class CadastroUsuarioTests(TestCase):
         self.assertContains(response, 'name="username"')
         self.assertContains(response, 'name="password"')
 
+    def test_visitante_e_redirecionado_para_login_do_sistema(self):
+        response = self.client.get(reverse("home"))
+
+        self.assertRedirects(
+            response,
+            f"{reverse('login')}?next=/",
+        )
+
     def test_login_autentica_conta_cadastrada(self):
         user = get_user_model().objects.create_user(
             username="ana",
